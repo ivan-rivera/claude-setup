@@ -29,6 +29,8 @@ harness/skills/synced/
 harness/skills/aside-browser/
 harness/skills/composio-cli
 harness/skills/hindsight-coding-agent/
+harness/skills/hindsight-coding-agent-setup/
+harness/skills/.trash/
 harness/skills/embedded-captions/
 harness/skills/faceless-explainer/
 harness/skills/figma/

@@ -65,6 +65,7 @@ If the user's natural-language request matches a command, skill, or keyword belo
 | `/agents-vault` | starts/resumes a multi-session project, or produces durable context worth keeping across sessions |
 | `/hindsight-coding-agent` | wants to store, inspect, configure, or debug shared Hindsight memory |
 | `/ocr-review` | wants a second, independent model's critique of a diff/PR/branch |
+| `/apify` | wants a scraped dataset (leads, reviews, profiles, listings) or a site blocks plain fetching |
 
 **Harness agents** (delegate by asking for the agent, e.g. "use the security agent"):
 
