@@ -132,13 +132,16 @@ mcp:
     #!/usr/bin/env bash
     set -euo pipefail
     command -v claude >/dev/null 2>&1 || { echo "claude CLI not found in PATH"; exit 1; }
+    # Store the key values, not ${VAR} references: the desktop app doesn't load
+    # ~/.zshrc, so a reference reaches the server unexpanded and every call fails.
+    : "${CONTEXT7_API_KEY:?CONTEXT7_API_KEY is not set}" "${TAVILY_API_KEY:?TAVILY_API_KEY is not set}"
     claude mcp remove -s user context7 >/dev/null 2>&1 || true
     claude mcp remove -s user tavily  >/dev/null 2>&1 || true
     claude mcp add -s user context7 \
-        -e CONTEXT7_API_KEY='${CONTEXT7_API_KEY}' \
+        -e CONTEXT7_API_KEY="$CONTEXT7_API_KEY" \
         -- npx -y @upstash/context7-mcp@latest
     claude mcp add -s user tavily \
-        -e TAVILY_API_KEY='${TAVILY_API_KEY}' \
+        -e TAVILY_API_KEY="$TAVILY_API_KEY" \
         -- npx -y tavily-mcp@latest
     echo "MCP servers registered (user scope): context7, tavily"
     # Tavily comes only from the standalone server above. The Docker MCP Toolkit
