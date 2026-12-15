@@ -141,6 +141,11 @@ mcp:
         -e TAVILY_API_KEY='${TAVILY_API_KEY}' \
         -- npx -y tavily-mcp@latest
     echo "MCP servers registered (user scope): context7, tavily"
+    # Tavily comes only from the standalone server above. The Docker MCP Toolkit
+    # gateway (MCP_DOCKER) would otherwise expose a second copy of its tools.
+    if docker mcp server ls 2>/dev/null | grep -q '^tavily '; then
+        docker mcp server disable tavily >/dev/null && echo "Disabled duplicate Tavily in the Docker MCP gateway"
+    fi
     # Hindsight: shared memory bank 'ivr', in the container `just hindsight-up`
     # runs. The integration owns the hooks and MCP server;
     # ~/.hindsight/coding-agent.json owns the routing.
@@ -350,7 +355,11 @@ test:
     echo ""
     echo "=== MCP servers ==="
     claude mcp list 2>/dev/null | grep -q context7 && pass "context7 registered" || fail "context7 not registered"
-    claude mcp list 2>/dev/null | grep -q tavily && pass "tavily registered" || fail "tavily not registered"
+    claude mcp list 2>/dev/null | grep -q '^tavily:' && pass "tavily registered" || fail "tavily not registered"
+    docker mcp server ls 2>/dev/null | grep -q '^tavily ' \
+        && fail "tavily also enabled in the Docker MCP gateway (run 'just mcp')" || pass "tavily not duplicated in Docker MCP gateway"
+    claude mcp list 2>/dev/null | grep -q '^claude.ai Tavily:' \
+        && warn "claude.ai Tavily connector also loaded (disconnect it on claude.ai unless you use Tavily there)" || true
     if docker ps --format '{{{{.Names}}' 2>/dev/null | grep -qx hindsight; then
         claude mcp list 2>/dev/null | grep -q hindsight && pass "hindsight registered" || fail "hindsight container is up but MCP not registered (run 'just mcp')"
     else
